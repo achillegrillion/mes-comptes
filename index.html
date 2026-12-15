@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mes Comptes — Dépenses &amp; Budget mensuel</title>
+  <meta name="description" content="Suivez vos dépenses par catégories personnalisées et votre budget mensuel disponible en temps réel, même hors ligne sur téléphone." />
+  <meta name="theme-color" content="#1F6E57" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mes Comptes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </span>
+        <h1 class="app-title">Mes Comptes</h1>
+      </div>
+
+      <div class="month-switcher" role="group" aria-label="Changer de mois">
+        <button id="prevMonthBtn" class="icon-btn" type="button" aria-label="Mois précédent">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+        </button>
+        <button id="currentMonthLabel" class="month-label-btn" type="button" title="Revenir au mois en cours">Décembre 2026</button>
+        <button id="nextMonthBtn" class="icon-btn" type="button" aria-label="Mois suivant">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button id="todayJumpBtn" class="today-pill" type="button" hidden>Aujourd'hui</button>
+
+        <button id="openSettingsBtn" class="settings-btn" type="button" aria-label="Sauvegarde et réglages">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Desktop Tab Switcher + Quick Add -->
+    <div class="desktop-tabs">
+      <div class="segmented" role="tablist" aria-label="Navigation">
+        <button id="desktopTabCategories" class="segmented-btn is-active" type="button" role="tab" aria-selected="true">Catégories</button>
+        <button id="desktopTabHistory" class="segmented-btn" type="button" role="tab" aria-selected="false">Historique</button>
+      </div>
+      <button id="desktopAddExpenseBtn" class="btn btn-primary" type="button" hidden>+ Ajouter une dépense</button>
+    </div>
+
+    <!-- Monthly Budget Hero -->
+    <section class="budget-card" aria-label="Budget du mois">
+      <div class="budget-top">
+        <div>
+          <p class="budget-label">Reste disponible</p>
+          <p id="remainingAmount" class="budget-remaining tabular">0,00 €</p>
+        </div>
+        <span id="budgetStatusPill" class="budget-status-pill">Budget non défini</span>
+      </div>
+
+      <div class="budget-progress-wrap">
+        <div class="progress-track" aria-hidden="true">
+          <div id="budgetProgressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="budget-metrics">
+        <div class="metric-item">
+          <span class="metric-title">Budget disponible</span>
+          <span id="availableAmount" class="metric-value tabular">0,00 €</span>
+          <span id="availableDetail" class="metric-sub tabular"></span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-title">Dépensé ce mois</span>
+          <span id="spentAmount" class="metric-value tabular">0,00 €</span>
+          <span id="spentDetail" class="metric-sub tabular"></span>
+        </div>
+      </div>
+
+      <div class="budget-actions">
+        <button id="setBudgetBtn" class="btn btn-secondary flex-1" type="button">Définir le budget du mois</button>
+        <button id="topUpBtn" class="btn btn-primary flex-1" type="button">+ Remettre de l'argent</button>
+      </div>
+    </section>
+
+    <!-- View: Categories -->
+    <section id="categoriesView" aria-label="Mes catégories">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Mes catégories</h2>
+          <p id="categoriesSubtitle" class="section-subtitle">Créez vos propres catégories pour suivre vos dépenses</p>
+        </div>
+        <button id="newCategoryBtn" class="btn btn-secondary btn-sm" type="button">+ Nouvelle catégorie</button>
+      </div>
+
+      <div id="distributionCard" class="distribution-card" hidden style="margin-top: 12px;">
+        <div id="distributionBar" class="distribution-bar" aria-hidden="true"></div>
+        <div id="distributionLegend" class="distribution-legend"></div>
+      </div>
+
+      <div id="categoriesContainer" style="margin-top: 12px;"></div>
+    </section>
+
+    <!-- View: History -->
+    <section id="historyView" aria-label="Historique du mois" hidden>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Historique du mois</h2>
+          <p id="historySubtitle" class="section-subtitle">Dépenses et ajouts d'argent</p>
+        </div>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filtrer l'historique" style="margin-top: 12px;">
+        <button id="filterAllBtn" class="filter-pill is-active" type="button">Tout</button>
+        <button id="filterExpensesBtn" class="filter-pill" type="button">Dépenses</button>
+        <button id="filterTopUpsBtn" class="filter-pill" type="button">Ajouts</button>
+      </div>
+
+      <div id="historyContainer" style="margin-top: 12px;"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Navigation principale">
+    <button id="mobileTabCategories" class="mobile-nav-btn is-active" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="7" height="7" x="3" y="3" rx="1.5"/>
+        <rect width="7" height="7" x="14" y="3" rx="1.5"/>
+        <rect width="7" height="7" x="14" y="14" rx="1.5"/>
+        <rect width="7" height="7" x="3" y="14" rx="1.5"/>
+      </svg>
+      <span>Catégories</span>
+    </button>
+
+    <button id="mobileFabBtn" class="mobile-fab" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+      <span id="mobileFabLabel">Dépense</span>
+    </button>
+
+    <button id="mobileTabHistory" class="mobile-nav-btn" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+        <path d="M3 3v5h5"/>
+        <path d="M12 7v5l4 2"/>
+      </svg>
+      <span>Historique</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Set / Edit Initial Budget -->
+  <div id="budgetModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="budgetModalTitle" class="modal-title">Budget initial du mois</h3>
+        <button class="icon-btn" type="button" data-close-modal="budgetModal" aria-label="Fermer">✕</button>
+      </div>
+      <form id="budgetForm" class="form-stack" novalidate>
+        <div class="field">
+          <label class="field-label" for="budgetInput">Montant disponible en début de mois (€)</label>
+          <input id="budgetInput" class="input input-amount" type="text" inputmode="decimal" placeholder="Ex. 1 500,00" autocomplete="off" />
+          <p class="field-hint">Ce montant diminue automatiquement à chaque dépense ajoutée.</p>
+          <p id="budgetError" class="field-error" hidden></p>
+        </div>
+        <button id="copyPrevBudgetBtn" class="btn btn-secondary btn-sm" type="button" hidden></button>
+        <div class="budget-actions">
+          <button class="btn btn-secondary flex-1" type="button" data-close-modal="budgetModal">Annuler</button>
+          <button class="btn btn-primary flex-1" type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Top-up (Remettre de l'argent) -->
+  <div id="topUpModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="topUpModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="topUpModalTitle" class="modal-title">Remettre de l'argent</h3>
+        <button class="icon-btn" type="button" data-close-modal="topUpModal" aria-label="Fermer">✕</button>
+      </div>
+      <form id="topUpForm" class="form-stack" novalidate>
+        <div class="field">
+          <label class="field-label" for="topUpAmountInput">Montant à ajouter (€)</label>
+          <input id="topUpAmountInput" class="input input-amount" type="text" inputmode="decimal" placeholder="Ex. 200,00" autocomplete="off" />
+          <p id="topUpError" class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="topUpNoteInput">Motif (facultatif)</label>
+          <input id="topUpNoteInput" class="input" type="text" placeholder="Ex. Virement épargne, remboursement, prime..." maxlength="80" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="topUpDateInput">Date</label>
+          <input id="topUpDateInput" class="input" type="date" />
+        </div>
+        <div class="budget-actions">
+          <button class="btn btn-secondary flex-1" type="button" data-close-modal="topUpModal">Annuler</button>
+          <button class="btn btn-primary flex-1" type="submit">Ajouter au budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Category -->
+  <div id="categoryModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="categoryModalTitle" class="modal-title">Nouvelle catégorie</h3>
+        <button class="icon-btn" type="button" data-close-modal="categoryModal" aria-label="Fermer">✕</button>
+      </div>
+      <form id="categoryForm" class="form-stack" novalidate>
+        <div class="field">
+          <label class="field-label" for="categoryNameInput">Nom de la catégorie</label>
+          <input id="categoryNameInput" class="input" type="text" placeholder="Ex. Courses, Loyer, Abonnements..." maxlength="40" autocomplete="off" />
+          <p id="categoryError" class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <span class="field-label">Couleur</span>
+          <div id="categorySwatches" class="swatch-row" role="radiogroup" aria-label="Couleur de la catégorie"></div>
+        </div>
+        <div class="budget-actions">
+          <button class="btn btn-secondary flex-1" type="button" data-close-modal="categoryModal">Annuler</button>
+          <button id="categorySubmitBtn" class="btn btn-primary flex-1" type="submit">Créer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Expense -->
+  <div id="expenseModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="expenseModalTitle" class="modal-title">Nouvelle dépense</h3>
+        <button class="icon-btn" type="button" data-close-modal="expenseModal" aria-label="Fermer">✕</button>
+      </div>
+      <form id="expenseForm" class="form-stack" novalidate>
+        <div class="field">
+          <span class="field-label">Catégorie</span>
+          <div id="expenseCategoryChips" class="chip-grid"></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="expenseAmountInput">Montant (€)</label>
+          <input id="expenseAmountInput" class="input input-amount" type="text" inputmode="decimal" placeholder="Ex. 42,50" autocomplete="off" />
+          <p id="expenseError" class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="expenseNoteInput">Note (facultatif)</label>
+          <input id="expenseNoteInput" class="input" type="text" placeholder="Ex. Supermarché, boulangerie..." maxlength="80" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="expenseDateInput">Date</label>
+          <input id="expenseDateInput" class="input" type="date" />
+        </div>
+        <div class="budget-actions">
+          <button class="btn btn-secondary flex-1" type="button" data-close-modal="expenseModal">Annuler</button>
+          <button id="expenseSubmitBtn" class="btn btn-primary flex-1" type="submit">Ajouter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Category Detail -->
+  <div id="detailModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="category-head-row">
+          <span id="detailDot" class="category-dot"></span>
+          <h3 id="detailModalTitle" class="modal-title">Catégorie</h3>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="detailModal" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="detail-summary">
+        <div>
+          <div class="metric-title">Total ce mois</div>
+          <div id="detailTotal" class="category-total tabular">0,00 €</div>
+        </div>
+        <button id="detailAddExpenseBtn" class="btn btn-primary btn-sm" type="button">+ Dépense</button>
+      </div>
+
+      <div class="detail-actions">
+        <button id="detailEditCategoryBtn" class="btn btn-secondary btn-sm flex-1" type="button">Renommer / couleur</button>
+        <button id="detailDeleteCategoryBtn" class="btn btn-danger btn-sm flex-1" type="button">Supprimer</button>
+      </div>
+
+      <div id="detailExpensesList"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Delete Category -->
+  <div id="confirmDeleteCatModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirmDeleteCatTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="confirmDeleteCatTitle" class="modal-title">Supprimer cette catégorie ?</h3>
+        <button class="icon-btn" type="button" data-close-modal="confirmDeleteCatModal" aria-label="Fermer">✕</button>
+      </div>
+      <p id="confirmDeleteCatMsg" class="field-hint" style="font-size: 0.92rem; color: var(--text);"></p>
+      <div class="budget-actions">
+        <button class="btn btn-secondary flex-1" type="button" data-close-modal="confirmDeleteCatModal">Annuler</button>
+        <button id="confirmDeleteCatBtn" class="btn btn-danger-solid flex-1" type="button">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings & Backup -->
+  <div id="settingsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle" class="modal-title">Sauvegarde &amp; réglages</h3>
+        <button class="icon-btn" type="button" data-close-modal="settingsModal" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="settings-group">
+        <h4 class="settings-group-title">Apparence</h4>
+        <div class="theme-pills" role="group" aria-label="Thème de couleur">
+          <button class="theme-pill" type="button" data-theme-choice="auto">Auto</button>
+          <button class="theme-pill" type="button" data-theme-choice="light">Clair</button>
+          <button class="theme-pill" type="button" data-theme-choice="dark">Sombre</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h4 class="settings-group-title">Installer sur téléphone</h4>
+        <p class="field-hint">
+          <strong>iPhone (Safari) :</strong> touchez <em>Partager</em> puis <em>Sur l'écran d'accueil</em>.<br />
+          <strong>Android (Chrome) :</strong> ouvrez le menu ⋮ puis <em>Ajouter à l'écran d'accueil</em>.
+        </p>
+        <button id="installPwaBtn" class="btn btn-primary btn-sm" type="button" hidden>Installer l'application</button>
+      </div>
+
+      <div class="settings-group">
+        <h4 class="settings-group-title">Exporter mes données (JSON)</h4>
+        <p class="field-hint">Vos données restent stockées localement sur votre appareil. Exportez-les régulièrement pour les sauvegarder.</p>
+        <div class="budget-actions">
+          <button id="exportJsonBtn" class="btn btn-secondary btn-sm flex-1" type="button">Télécharger (.json)</button>
+          <button id="copyJsonBtn" class="btn btn-secondary btn-sm flex-1" type="button">Copier le JSON</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h4 class="settings-group-title">Importer une sauvegarde</h4>
+        <input id="importFileInput" class="input" type="file" accept="application/json,.json" />
+        <textarea id="importPasteInput" class="textarea" placeholder="Ou collez ici le contenu JSON d'une sauvegarde..."></textarea>
+        <p id="importError" class="field-error" hidden></p>
+        <div id="importConfirmBox" hidden>
+          <p class="field-hint" style="color: var(--warning); font-weight: 600; margin-bottom: 8px;">Cette sauvegarde va remplacer vos données actuelles.</p>
+          <div class="budget-actions">
+            <button id="cancelImportBtn" class="btn btn-secondary btn-sm flex-1" type="button">Annuler</button>
+            <button id="confirmImportBtn" class="btn btn-primary btn-sm flex-1" type="button">Confirmer l'import</button>
+          </div>
+        </div>
+        <button id="preparePasteImportBtn" class="btn btn-secondary btn-sm" type="button">Importer le texte collé</button>
+      </div>
+
+      <div class="settings-group">
+        <h4 class="settings-group-title">Zone de réinitialisation</h4>
+        <div id="resetStep1">
+          <button id="startResetBtn" class="btn btn-danger btn-sm" type="button">Réinitialiser toutes les données</button>
+        </div>
+        <div id="resetStep2" hidden>
+          <p class="field-hint" style="color: var(--danger); font-weight: 600; margin-bottom: 8px;">Toutes les catégories, dépenses et budgets seront effacés définitivement.</p>
+          <div class="budget-actions">
+            <button id="cancelResetBtn" class="btn btn-secondary btn-sm flex-1" type="button">Annuler</button>
+            <button id="confirmResetBtn" class="btn btn-danger-solid btn-sm flex-1" type="button">Tout effacer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" class="toast-undo" type="button" hidden>Annuler</button>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
